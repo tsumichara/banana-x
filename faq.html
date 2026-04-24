@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ – BANANA X</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;500&family=Space+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f5f0;
+      --yellow: #f5c800;
+      --gray: #888;
+      --border: rgba(255,255,255,0.1);
+    }
+    body {
+      overflow-x: hidden;
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 300;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 32px;
+      background: var(--black);
+    }
+    .nav-logo { display: flex; align-items: center; color: var(--white); }
+    .nav-links { display: flex; gap: 32px; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; }
+    .nav-links a { color: var(--white); opacity: 0.5; transition: opacity 0.2s; }
+    .nav-links a:hover { opacity: 1; }
+    .nav-links a.active { color: var(--yellow) !important; }
+    .nav-social { display: flex; gap: 16px; align-items: center; }
+    .nav-social a { opacity: 0.55; transition: opacity 0.2s; }
+    .nav-social a:hover { opacity: 1; }
+
+    main {
+      margin-top: 57px;
+      padding: 32px 80px 80px;
+    }
+
+    .faq-item {
+      padding: 40px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .faq-item:first-child {
+      border-top: 1px solid var(--border);
+    }
+
+    .faq-q {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .faq-a {
+      font-size: 13.5px;
+      color: rgba(245,245,240,0.8);
+      line-height: 1.9;
+    }
+
+    .faq-a p { margin-bottom: 10px; }
+    .faq-a p:last-child { margin-bottom: 0; }
+
+    .faq-a a {
+      color: var(--yellow);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: opacity 0.2s;
+    }
+    .faq-a a:hover { opacity: 0.7; }
+
+    .faq-a ul {
+      list-style: none;
+      margin: 10px 0;
+      padding-left: 0;
+    }
+    .faq-a ul li {
+      padding-left: 16px;
+      position: relative;
+      margin-bottom: 4px;
+    }
+    .faq-a ul li::before {
+      content: '・';
+      position: absolute;
+      left: 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 64px 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+    }
+    .footer-col-title { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gray); margin-bottom: 20px; }
+    .founder { display: flex; gap: 16px; align-items: flex-start; }
+    .founder-img { width: 48px; height: 48px; border-radius: 50%; background: #333; object-fit: cover; flex-shrink: 0; }
+    .founder-name { font-family: 'Space Mono', monospace; font-size: 12px; margin-bottom: 8px; }
+    .founder-bio { font-size: 12px; color: rgba(245,245,240,0.65); line-height: 1.8; }
+    .links-list { list-style: none; }
+    .links-list li { margin-bottom: 12px; }
+    .link-category { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.15em; color: var(--gray); text-transform: uppercase; margin-bottom: 4px; }
+    .link-url { font-size: 12px; color: rgba(245,245,240,0.7); word-break: break-all; transition: color 0.2s; }
+    .link-url:hover { color: var(--yellow); }
+    .footer-bottom { border-top: 1px solid var(--border); padding: 24px 80px; display: flex; justify-content: space-between; align-items: center; }
+    .footer-tagline { font-size: 11px; color: var(--gray); }
+    .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 0.1em; }
+
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      main { padding: 40px 24px; }
+      footer { padding: 40px 24px; grid-template-columns: 1fr; gap: 40px; }
+      .footer-bottom { padding: 20px 24px; flex-direction: column; gap: 12px; }
+    }
+
+    /* ─── HAMBURGER (mobile) ─── */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      z-index: 200;
+      background: none;
+      border: none;
+      padding: 4px;
+      order: -1; /* 左端 */
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: var(--white);
+      transition: transform 0.25s, opacity 0.25s;
+    }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* モバイルドロワー */
+    .nav-drawer {
+      display: none;
+      position: fixed;
+      top: 57px; left: 0; right: 0;
+      background: var(--black);
+      padding: 24px 28px;
+      z-index: 99;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .nav-drawer.open { display: flex; }
+    .nav-drawer .drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .nav-drawer .drawer-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--white);
+      opacity: 0.55;
+      transition: opacity 0.2s;
+    }
+    .nav-drawer .drawer-links a:hover,
+    .nav-drawer .drawer-links a.active { opacity: 1; color: var(--yellow); }
+    .nav-drawer .drawer-social {
+      display: flex;
+      gap: 20px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .nav-drawer .drawer-social a { color: var(--white); opacity: 0.5; transition: opacity 0.2s; }
+    .nav-drawer .drawer-social a:hover { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .nav-hamburger { display: flex; order: 0; }
+      .nav-logo { order: 1; }
+      .nav-links { display: none; }
+      .nav-social { display: none; }
+      nav {
+        padding: 12px 16px;
+        justify-content: flex-start;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <a href="index.html" class="nav-logo"><svg height="15px" style="display:block;" viewBox="0 0 271.396 50.635" xmlns="http://www.w3.org/2000/svg"><g><g><path d="M19.232,40.594h-9.191v-10.001h9.191c.47,0,.85-.381.85-.85v-8.34c0-.47-.381-.85-.85-.85h-9.191v-10.081h9.191c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85H.85c-.47,0-.85.381-.85.85v48.505c0,.47.381.85.85.85h18.382c.47,0,.85-.381.85-.85v-8.34c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><path d="M29.273,10.47h-9.191v9.191c0,.47.381.85.85.85h8.34c.47,0,.85-.381.85-.85v-8.34c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><rect x="20.083" y="30.552" width="10.041" height="10.041" rx=".85" ry=".85" style="fill:#fff;"/></g><path d="M69.494.429h-28.423c-.47,0-.85.381-.85.85v48.506c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85v-19.232h10.041v19.232c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85ZM60.303,20.511h-10.041v-10.041h10.041v10.041Z" style="fill:#fff;"/><path d="M109.707.428h-28.423c-.47,0-.85.381-.85.85v9.191h0v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V10.47h10.041v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><path d="M150.058.429h-28.423c-.47,0-.85.381-.85.85v48.506c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85v-19.232h10.041v19.232c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85ZM140.867,20.511h-10.041v-10.041h10.041v10.041Z" style="fill:#fff;"/><path d="M189.843,0h-28.423c-.47,0-.85.381-.85.85v9.191h0v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V10.041h10.041v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V.85c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><path d="M230.194,0h-28.423c-.47,0-.85.381-.85.85v48.506c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85v-19.232h10.041v19.232c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V.851c0-.47-.381-.85-.85-.85ZM221.003,20.083h-10.041v-10.041h10.041v10.041Z" style="fill:#fff;"/><g><path d="M251.301,10.062V.884c0-.47-.381-.85-.85-.85h-8.327c-.47,0-.85.381-.85.85v18.355c0,.47.381.85.85.85h8.327c.47,0,.85-.381.85-.85v-9.178Z" style="fill:#fff;"/><rect x="251.301" y="20.09" width="10.028" height="10.028" rx="2.306" ry="2.306" style="fill:#fff;"/><path d="M271.396,10.062h-.04V.884c0-.47-.381-.85-.85-.85h-8.327c-.47,0-.85.381-.85.85v9.178h.04v9.178c0,.47.381.85.85.85h8.327c.47,0,.85-.381.85-.85v-9.178Z" style="fill:#fff;"/><g><path d="M251.301,40.145v9.178c0,.47-.381.85-.85.85h-8.327c-.47,0-.85-.381-.85-.85v-18.355c0-.47.381-.85.85-.85h8.327c.47,0,.85.381.85.85v9.178Z" style="fill:#fff;"/><rect x="251.301" y="20.089" width="10.028" height="10.028" rx=".85" ry=".85" style="fill:#fff;"/><path d="M271.396,40.145h-.04v9.178c0,.47-.381.85-.85.85h-8.327c-.47,0-.85-.381-.85-.85v-9.178h.04v-9.178c0-.47.381-.85.85-.85h8.327c.47,0,.85.381.85.85v9.178Z" style="fill:#fff;"/></g></g></g></svg></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="canvas.html">Canvas</a>
+    <a href="faq.html" class="active">FAQ</a>
+  </div>
+  <div class="nav-social">
+    <a href="https://twitter.com/tsumichara" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <a href="https://www.instagram.com/tsumichara" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a href="https://airtable.com/shrVmQ8Mkes20QVPN" target="_blank">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4V2M16 4V2"/><path d="M3 9h18"/><path d="M8 13h4M8 17h8"/></svg>
+    </a>
+  </div>
+</nav>
+
+<div class="nav-drawer" id="navDrawer">
+  <div class="drawer-links">
+    <a href="index.html">HOME</a>
+    <a href="canvas.html">CANVAS</a>
+    <a href="faq.html" class="active">FAQ</a>
+  </div>
+  <div class="drawer-social">
+    <a href="https://twitter.com/tsumichara" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <a href="https://www.instagram.com/tsumichara" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a href="https://airtable.com/shrVmQ8Mkes20QVPN" target="_blank">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4V2M16 4V2"/><path d="M3 9h18"/><path d="M8 13h4M8 17h8"/></svg>
+    </a>
+  </div>
+</div>
+
+<main>
+  <div class="faq-item">
+    <div class="faq-q">BANANA X の作品は実際に見ることができますか？</div>
+    <div class="faq-a">
+      <p>瀬戸内リトリート青旅に常設されています。<br>
+      2023年は1階のアートギャラリーに、2025年3月からは2階のアートラウンジに展示中です。<br>
+      ※宿泊者専用エリアのため、見学をご希望の方は事前にホテルへお問い合わせください。</p>
+      <p><a href="https://setouchi.by-onko-chishin.com/art/" target="_blank">https://setouchi.by-onko-chishin.com/art/</a></p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">BANANA X とは何ですか？</div>
+    <div class="faq-a">
+      <p>NFTを活用したアートプロジェクトです。キャンバスに描かれたアートの区画をNFTで分割販売。NFTを購入すると、キャンバスの共有持分権が得られます。アートの共同保有者は、NFTやアート、地域カルチャーなどお互いの興味関心について議論し合えるコミュニティを形成。コミュニティ内から、新たなプロジェクトが立ち上がることも見込まれます。また、保有者は、キャンバス販売前からファンとして作品のマーケティングやブランディングに関与。フィジカル（現物）とデジタル（NFT）の両面から新たなアート体験ができます。</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">プロジェクトの背景や目的は？</div>
+    <div class="faq-a">
+      <p>実績のないアーティストが既存のアートマーケットに参入し、勝つことはとてもハードルが高いと感じています。NFTの動向をみても、マーケットプレイスにただミントしただけでは当然売れず、ユーティリティ（付帯的なサービス特典）が購買を後押ししているとも感じています。</p>
+      <p>NFTでエンターテイメント的要素を先に作り、ファンと共犯関係になることで、作品への愛着がわくはず。実績がファンをつくるのか、ファンが実績をつくるのか。NFTを通した新しいアートマーケティングへの挑戦をしたいと思いました。フィジカルアート（現物）とデジタルアート（NFT）を掛け合わせることで、これまでにない体験価値が創造でき、作品の価値が高まり、アートマーケットを広げられると信じています。</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">プロジェクト名の由来は？</div>
+    <div class="faq-a">
+      <p>X（エックス）は未知数。BANANA Xには、このプロジェクトを通して人と人とがつながり、掛け合わさり、何かを生み出す、といった思いが込められています。</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">NFTはどこから購入できますか？</div>
+    <div class="faq-a">
+      <p>NFTのマーケットプレイス「OpenSea」から購入できます。</p>
+      <p><a href="https://opensea.io/collection/banana-challenge" target="_blank">https://opensea.io/collection/banana-challenge</a></p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">NFTを購入するメリットは何ですか？</div>
+    <div class="faq-a">
+      <p>何も起こらないかもしれないし、何かが起こるかもしれない未知の体験・わくわく感が得られます。具体的には、以下を想定してプロジェクトを開始しましたが、コミュニティを成長させながらみんなで決めていければと考えています。例えば、沖縄のバナナおじさんとのコラボレーション企画や、愛媛の瀬戸内リトリート青旅での展示は、コミュニティメンバーからの提案で実現しました。</p>
+      <ul>
+        <li>バナナの描かれたキャンバス（現物）の共有持分権</li>
+        <li>NFT購入者限定のコミュニティ（Disocordチャンネル）へのアクセス権</li>
+        <li>キャンバスのマーケティングやブランディングに関する議題の発案・投票</li>
+        <li>コミュニティ内でのサブプロジェクトの立ち上げ、イベント企画</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">コミュニティはどのように参加できますか？</div>
+    <div class="faq-a">
+      <p>Discordのリンクよりご参加ください。NFTを購入していなくてもコミュニティには参加可能です。NFTを購入した方のみアクセスできる限定チャネルも用意しています。</p>
+      <p><a href="https://airtable.com/shrVmQ8Mkes20QVPN" target="_blank">https://discord.gg/QM3pW8jF9w</a></p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">バナナのキャンバス（現物）をみることはできますか？</div>
+    <div class="faq-a">
+      <p>展示期間中はみることができます。キャンバスは、"旅するバナナ"と題して、各地を巡回しています。2023年1月時点で、あかがねミュージアム（愛媛県）、弘前れんが倉庫美術館（青森県）、NFT鳴門美術館（徳島県）、京都四条半（京都府）、COMMONS（沖縄県）、バナナおじさん（沖縄県）、GALLERY HENZA（沖縄県）、瀬戸内リトリート青旅（愛媛県）、大和田第一ビル（東京都）等での展示実績があります。最新情報はTwitterをご確認ください！</p>
+      <p><a href="https://twitter.com/tsumichara" target="_blank">https://twitter.com/tsumichara</a></p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">キャンバスは手書きですか？</div>
+    <div class="faq-a">
+      <p>はい。アクリル絵の具を使用して、ピクセルの区画をひとつずつ丁寧に塗りました。</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">バナナのキャンバス（現物）をうちの施設でも飾ってほしい。</div>
+    <div class="faq-a">
+      <p>ぜひコラボレーションしましょう！私たちは、プロジェクトに共感し、互いにコミュニティを盛り上げる方々を望んでいます。イベントの企画・運営などもコミュニティメンバーが自律分散型で進めています。</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">なぜバナナなのですか？</div>
+    <div class="faq-a">
+      <p>カテランのバナナは、汎用品でもアート文脈にのせれば高落札される業界を批判した作品ですが、NFTのムーブメントも構造的に似ていると感じています。私たちは、アートと似ていて、何を買っているのか、何を貰うのか分からないと感じていないか、おそらく、BANANA X とNFTを買ってくれた人も、明確な答えは持ち合わせていないはずです。しかし、答えがないからこそ、アートプロジェクトとして、やべきだと思うのです。BANANA X はアーティストでなくても、アートの当事者になることができます。一緒に考えましょう！Over the moon 🌙🍌</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div>
+    <div class="footer-col-title">Founder</div>
+    <div class="founder">
+      <img src="images/tsumichara_pfp.jpeg" alt="tsumichara" class="founder-img" onerror="this.style.background='#333';this.removeAttribute('src')">
+      <div>
+        <div class="founder-name">tsumichara</div>
+        <p class="founder-bio">大学では数学を、大学院では経営学を専攻。コンサルティングファームに勤務した後、起業。2019年より経営の傍らアーティスト活動を開始。2021年、社長退任と同時に東京から愛媛に移住。アーティスト、デザイナーとして活動中。</p>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="footer-col-title">Official Links</div>
+    <ul class="links-list">
+      <li>
+        <div class="link-category">NFT</div>
+        <a href="https://opensea.io/collection/banana-challenge" target="_blank" class="link-url">https://opensea.io/collection/banana-challenge</a>
+      </li>
+      <li>
+        <div class="link-category">Discord Server</div>
+        <a href="https://airtable.com/shrVmQ8Mkes20QVPN" target="_blank" class="link-url">https://discord.gg/QM3pW8jF9w</a>
+      </li>
+      <li>
+        <div class="link-category">Etherscan</div>
+        <a href="https://etherscan.io/address/0xcf1b2ec7564088487a042edd3e4d06936caf8333" target="_blank" class="link-url">https://etherscan.io/address/0xcf1b2ec7564088487a042edd3e4d06936caf8333</a>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<div class="footer-bottom">
+  <div>
+    <div class="footer-logo"><svg height="13px" style="display:block;" viewBox="0 0 271.396 50.635" xmlns="http://www.w3.org/2000/svg"><g><g><path d="M19.232,40.594h-9.191v-10.001h9.191c.47,0,.85-.381.85-.85v-8.34c0-.47-.381-.85-.85-.85h-9.191v-10.081h9.191c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85H.85c-.47,0-.85.381-.85.85v48.505c0,.47.381.85.85.85h18.382c.47,0,.85-.381.85-.85v-8.34c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><path d="M29.273,10.47h-9.191v9.191c0,.47.381.85.85.85h8.34c.47,0,.85-.381.85-.85v-8.34c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><rect x="20.083" y="30.552" width="10.041" height="10.041" rx=".85" ry=".85" style="fill:#fff;"/></g><path d="M69.494.429h-28.423c-.47,0-.85.381-.85.85v48.506c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85v-19.232h10.041v19.232c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85ZM60.303,20.511h-10.041v-10.041h10.041v10.041Z" style="fill:#fff;"/><path d="M109.707.428h-28.423c-.47,0-.85.381-.85.85v9.191h0v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V10.47h10.041v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><path d="M150.058.429h-28.423c-.47,0-.85.381-.85.85v48.506c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85v-19.232h10.041v19.232c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85ZM140.867,20.511h-10.041v-10.041h10.041v10.041Z" style="fill:#fff;"/><path d="M189.843,0h-28.423c-.47,0-.85.381-.85.85v9.191h0v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V10.041h10.041v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V.85c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><path d="M230.194,0h-28.423c-.47,0-.85.381-.85.85v48.506c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85v-19.232h10.041v19.232c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V.851c0-.47-.381-.85-.85-.85ZM221.003,20.083h-10.041v-10.041h10.041v10.041Z" style="fill:#fff;"/><g><path d="M251.301,10.062V.884c0-.47-.381-.85-.85-.85h-8.327c-.47,0-.85.381-.85.85v18.355c0,.47.381.85.85.85h8.327c.47,0,.85-.381.85-.85v-9.178Z" style="fill:#fff;"/><rect x="251.301" y="20.09" width="10.028" height="10.028" rx="2.306" ry="2.306" style="fill:#fff;"/><path d="M271.396,10.062h-.04V.884c0-.47-.381-.85-.85-.85h-8.327c-.47,0-.85.381-.85.85v9.178h.04v9.178c0,.47.381.85.85.85h8.327c.47,0,.85-.381.85-.85v-9.178Z" style="fill:#fff;"/><g><path d="M251.301,40.145v9.178c0,.47-.381.85-.85.85h-8.327c-.47,0-.85-.381-.85-.85v-18.355c0-.47.381-.85.85-.85h8.327c.47,0,.85.381.85.85v9.178Z" style="fill:#fff;"/><rect x="251.301" y="20.089" width="10.028" height="10.028" rx=".85" ry=".85" style="fill:#fff;"/><path d="M271.396,40.145h-.04v9.178c0,.47-.381.85-.85.85h-8.327c-.47,0-.85-.381-.85-.85v-9.178h.04v-9.178c0-.47.381-.85.85-.85h8.327c.47,0,.85.381.85.85v9.178Z" style="fill:#fff;"/></g></g></g></svg></div>
+    <div class="footer-tagline">フィジカルとデジタルの新たなアート体験！</div>
+  </div>
+  <div class="nav-social">
+    <a href="https://twitter.com/tsumichara" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <a href="https://www.instagram.com/tsumichara" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a href="https://airtable.com/shrVmQ8Mkes20QVPN" target="_blank">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4V2M16 4V2"/><path d="M3 9h18"/><path d="M8 13h4M8 17h8"/></svg>
+    </a>
+  </div>
+</div>
+
+<script>
+(function(){
+  const btn = document.getElementById('navHamburger');
+  const drawer = document.getElementById('navDrawer');
+  if (!btn || !drawer) return;
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('open');
+    drawer.classList.toggle('open');
+  });
+  // ドロワー外タップで閉じる
+  document.addEventListener('click', e => {
+    if (!btn.contains(e.target) && !drawer.contains(e.target)) {
+      btn.classList.remove('open');
+      drawer.classList.remove('open');
+    }
+  });
+})();
+</script>
+</body>
+</html>

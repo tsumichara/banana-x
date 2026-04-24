@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CANVAS – BANANA X</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;500&family=Space+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { overflow-x: hidden; }
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f5f0;
+      --yellow: #f5c800;
+      --gray: #888;
+      --light-gray: #1a1a1a;
+      --border: rgba(255,255,255,0.1);
+    }
+    body {
+      overflow-x: hidden;
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 300;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 32px;
+      background: var(--black);
+    }
+    .nav-logo { display: flex; align-items: center; color: var(--white); }
+    .nav-links { display: flex; gap: 32px; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; }
+    .nav-links a { color: var(--white); opacity: 0.5; transition: opacity 0.2s; }
+    .nav-links a:hover { opacity: 1; }
+    .nav-links a.active { color: var(--yellow) !important; }
+    .nav-social { display: flex; gap: 16px; align-items: center; }
+    .nav-social a { color: var(--white); opacity: 0.5; transition: opacity 0.2s; }
+    .nav-social a:hover { opacity: 1; }
+
+    main { margin-top: 57px; }
+    main > *:first-child { padding-top: 40px; }
+
+    .page-section { padding: 80px; }
+    main > .page-section:first-of-type { padding-top: 32px; }
+    .page-section + .page-section { border-top: 1px solid var(--border); }
+
+    h2 {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 32px;
+    }
+
+    .about-canvas p {
+      font-size: 13.5px;
+      color: rgba(245,245,240,0.85);
+      margin-bottom: 16px;
+      max-width: 100%;
+    }
+
+    /* Artwork info table */
+    .artwork-table {
+      margin: 40px auto;
+      display: grid;
+      grid-template-columns: minmax(100px, 160px) 1fr;
+      gap: 0;
+      max-width: 480px;
+      border-top: 1px solid var(--border);
+      width: 100%;
+    }
+    .artwork-table dt, .artwork-table dd {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .artwork-table dt {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gray);
+      padding-right: 20px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 64px;
+      border: 1px solid rgba(255,255,255,0.4);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: background 0.2s, color 0.2s;
+      font-family: 'Space Mono', monospace;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn:hover { background: var(--white); color: var(--black); }
+
+    /* Detail images */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 32px;
+    }
+    .detail-img {
+      aspect-ratio: 3/2;
+      background: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .detail-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* NFT Location */
+    .nft-location-text {
+      font-size: 13px;
+      color: rgba(245,245,240,0.8);
+      margin-bottom: 24px;
+    }
+
+    /* 2-column layout: left=grid, right=image+meta */
+    .nft-compact {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border);
+      min-height: 500px;
+    }
+
+    /* LEFT: banana grid */
+    .nft-col-grid {
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+    }
+    .nft-col-grid-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray);
+      line-height: 1.8;
+      align-self: flex-start;
+    }
+
+    /* グリッドをコンテナ幅にスケールするラッパー */
+    .nft-grid-scaler {
+      width: 100%;
+      position: relative; /* heightはJSで設定 */
+    }
+
+    /* Banana-shape grid: 10col × 11row — base 48px per cell */
+    .nft-number-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 48px);
+      grid-template-rows: repeat(11, 48px);
+      gap: 2px;
+      position: absolute;
+      top: 0; left: 0;
+      background: #0a0a0a;
+      padding: 0;
+      width: calc(10 * 48px + 9 * 2px);
+      height: calc(11 * 48px + 10 * 2px);
+      transform-origin: top left;
+    }
+    .nft-number-grid::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(10,10,10,0.65);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .nft-number-grid::before {
+      display: none; /* 各セルに画像を入れるのでグリッドオーバーレイは不要 */
+    }
+    .nft-num {
+      width: 48px;
+      height: 48px;
+      background: #111 center/cover no-repeat;
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 8px;
+      color: rgba(255,255,255,0.85);
+      text-shadow: 0 0 4px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,1);
+      cursor: pointer;
+      transition: border-color 0.12s, filter 0.12s;
+      position: relative;
+      z-index: 1;
+      box-sizing: border-box;
+      filter: brightness(0.55);
+    }
+    .nft-num:hover { filter: brightness(0.9); border-color: rgba(245,200,0,0.7); }
+    .nft-num.active { filter: brightness(1.1); border: 2px solid var(--yellow); color: #fff; }
+    .nft-num.has-image { filter: brightness(0.6); }
+    .nft-num.has-image:hover { filter: brightness(1); }
+    /* AVAILABLE = held by tsumichara (for sale) */
+    .nft-num.available { border-color: var(--yellow); filter: brightness(0.85); }
+    .nft-num.available:hover { filter: brightness(1.1); }
+    .nft-num.available::after {
+      content: '';
+      position: absolute;
+      top: 2px; right: 2px;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 3px rgba(245,200,0,0.8);
+    }
+    .nft-num.active.available { border: 2px solid var(--yellow); filter: brightness(1.2); }
+    .nft-num.active.available::after { background: var(--yellow); }
+
+    /* individual grid positions */
+    .nft-num[data-n="1"]  { grid-row: 1;  grid-column: 5; }
+    .nft-num[data-n="2"]  { grid-row: 2;  grid-column: 4; }
+    .nft-num[data-n="3"]  { grid-row: 2;  grid-column: 5; }
+    .nft-num[data-n="4"]  { grid-row: 3;  grid-column: 3; }
+    .nft-num[data-n="5"]  { grid-row: 3;  grid-column: 4; }
+    .nft-num[data-n="6"]  { grid-row: 3;  grid-column: 5; }
+    .nft-num[data-n="7"]  { grid-row: 3;  grid-column: 8; }
+    .nft-num[data-n="8"]  { grid-row: 3;  grid-column: 9; }
+    .nft-num[data-n="9"]  { grid-row: 4;  grid-column: 4; }
+    .nft-num[data-n="10"] { grid-row: 4;  grid-column: 5; }
+    .nft-num[data-n="11"] { grid-row: 4;  grid-column: 6; }
+    .nft-num[data-n="12"] { grid-row: 4;  grid-column: 7; }
+    .nft-num[data-n="13"] { grid-row: 4;  grid-column: 8; }
+    .nft-num[data-n="14"] { grid-row: 4;  grid-column: 9; }
+    .nft-num[data-n="15"] { grid-row: 4;  grid-column: 10; }
+    .nft-num[data-n="16"] { grid-row: 5;  grid-column: 4; }
+    .nft-num[data-n="17"] { grid-row: 5;  grid-column: 5; }
+    .nft-num[data-n="18"] { grid-row: 5;  grid-column: 6; }
+    .nft-num[data-n="19"] { grid-row: 5;  grid-column: 7; }
+    .nft-num[data-n="20"] { grid-row: 5;  grid-column: 8; }
+    .nft-num[data-n="21"] { grid-row: 5;  grid-column: 9; }
+    .nft-num[data-n="22"] { grid-row: 5;  grid-column: 10; }
+    .nft-num[data-n="23"] { grid-row: 6;  grid-column: 4; }
+    .nft-num[data-n="24"] { grid-row: 6;  grid-column: 5; }
+    .nft-num[data-n="25"] { grid-row: 6;  grid-column: 6; }
+    .nft-num[data-n="26"] { grid-row: 6;  grid-column: 7; }
+    .nft-num[data-n="27"] { grid-row: 6;  grid-column: 8; }
+    .nft-num[data-n="28"] { grid-row: 6;  grid-column: 9; }
+    .nft-num[data-n="29"] { grid-row: 7;  grid-column: 4; }
+    .nft-num[data-n="30"] { grid-row: 7;  grid-column: 5; }
+    .nft-num[data-n="31"] { grid-row: 7;  grid-column: 6; }
+    .nft-num[data-n="32"] { grid-row: 7;  grid-column: 7; }
+    .nft-num[data-n="33"] { grid-row: 7;  grid-column: 8; }
+    .nft-num[data-n="34"] { grid-row: 8;  grid-column: 3; }
+    .nft-num[data-n="35"] { grid-row: 8;  grid-column: 4; }
+    .nft-num[data-n="36"] { grid-row: 8;  grid-column: 5; }
+    .nft-num[data-n="37"] { grid-row: 8;  grid-column: 6; }
+    .nft-num[data-n="38"] { grid-row: 8;  grid-column: 7; }
+    .nft-num[data-n="39"] { grid-row: 8;  grid-column: 8; }
+    .nft-num[data-n="40"] { grid-row: 8;  grid-column: 9; }
+    .nft-num[data-n="41"] { grid-row: 8;  grid-column: 10; }
+    .nft-num[data-n="42"] { grid-row: 9;  grid-column: 1; }
+    .nft-num[data-n="43"] { grid-row: 9;  grid-column: 2; }
+    .nft-num[data-n="44"] { grid-row: 9;  grid-column: 3; }
+    .nft-num[data-n="45"] { grid-row: 9;  grid-column: 4; }
+    .nft-num[data-n="46"] { grid-row: 9;  grid-column: 5; }
+    .nft-num[data-n="47"] { grid-row: 9;  grid-column: 6; }
+    .nft-num[data-n="48"] { grid-row: 9;  grid-column: 7; }
+    .nft-num[data-n="49"] { grid-row: 9;  grid-column: 8; }
+    .nft-num[data-n="50"] { grid-row: 9;  grid-column: 9; }
+    .nft-num[data-n="51"] { grid-row: 9;  grid-column: 10; }
+    .nft-num[data-n="52"] { grid-row: 10; grid-column: 1; }
+    .nft-num[data-n="53"] { grid-row: 10; grid-column: 2; }
+    .nft-num[data-n="54"] { grid-row: 10; grid-column: 3; }
+    .nft-num[data-n="55"] { grid-row: 10; grid-column: 7; }
+    .nft-num[data-n="56"] { grid-row: 10; grid-column: 8; }
+    .nft-num[data-n="57"] { grid-row: 10; grid-column: 9; }
+    .nft-num[data-n="58"] { grid-row: 10; grid-column: 10; }
+    .nft-num[data-n="59"] { grid-row: 11; grid-column: 2; }
+
+    /* RIGHT: top=image, bottom=meta */
+    .nft-col-right {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Right top: pixel image */
+    .nft-col-image {
+      border-bottom: 1px solid var(--border);
+      background: #0e0e0e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 240px;
+    }
+    .nft-col-image img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      image-rendering: pixelated;
+      display: block;
+      padding: 24px;
+    }
+    .nft-col-image .no-image {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: #333;
+      text-align: center;
+      padding: 24px;
+    }
+
+    /* Right bottom: metadata */
+    .nft-col-meta {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+    .nft-col-meta-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 4px;
+    }
+    .nft-col-meta-id {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 0.05em;
+      line-height: 1;
+      margin-bottom: 14px;
+    }
+    .nft-meta-section { border-top: 1px solid var(--border); padding: 10px 0; }
+    .nft-meta-section-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 8px;
+    }
+    .nft-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+    .nft-meta-key { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--gray); flex-shrink: 0; }
+    .nft-meta-val { font-size: 11px; color: var(--white); text-align: right; word-break: break-all; }
+    .nft-meta-val a { color: var(--yellow); text-decoration: underline; text-underline-offset: 2px; }
+    .nft-buy-btn {
+      display: block;
+      width: 100%;
+      padding: 9px;
+      background: var(--yellow);
+      color: var(--black);
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-align: center;
+      border: none;
+      margin-top: 12px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .nft-buy-btn:hover { opacity: 0.85; }
+
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 64px 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+    }
+    .footer-col-title { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gray); margin-bottom: 20px; }
+    .founder { display: flex; gap: 16px; align-items: flex-start; }
+    .founder-img { width: 48px; height: 48px; border-radius: 50%; background: #333; object-fit: cover; flex-shrink: 0; }
+    .founder-name { font-family: 'Space Mono', monospace; font-size: 12px; margin-bottom: 8px; }
+    .founder-bio { font-size: 12px; color: rgba(245,245,240,0.65); line-height: 1.8; }
+    .links-list { list-style: none; }
+    .links-list li { margin-bottom: 12px; }
+    .link-category { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.15em; color: var(--gray); text-transform: uppercase; margin-bottom: 4px; }
+    .link-url { font-size: 12px; color: rgba(245,245,240,0.7); word-break: break-all; transition: color 0.2s; }
+    .link-url:hover { color: var(--yellow); }
+    .footer-bottom { border-top: 1px solid var(--border); padding: 24px 80px; display: flex; justify-content: space-between; align-items: center; }
+    .footer-tagline { font-size: 11px; color: var(--gray); }
+    .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 0.1em; }
+
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .page-section { padding: 32px 16px; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .artwork-table {
+        grid-template-columns: 90px 1fr;
+        max-width: 100%;
+      }
+      .artwork-table dt { font-size: 9px; padding-right: 12px; }
+      .artwork-table dd { font-size: 12px; }
+      footer { padding: 40px 24px; grid-template-columns: 1fr; gap: 40px; }
+      .footer-bottom { padding: 20px 24px; flex-direction: column; gap: 12px; }
+
+      /* NFT viewer: 縦積みに */
+      .nft-compact {
+        grid-template-columns: 1fr;
+      }
+      .nft-col-grid {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 12px;
+        align-items: flex-start;
+        overflow: visible;
+      }
+      .nft-col-right {
+        border-top: none;
+      }
+      .nft-col-meta {
+        padding: 14px 16px;
+      }
+      .nft-col-meta-id {
+        font-size: 24px;
+      }
+
+      /* グリッドサイズはJSで動的制御 */
+      .nft-number-grid {
+        flex-shrink: 0;
+      }
+      .nft-num {
+        font-size: 7px;
+      }
+    }
+
+    /* ─── HAMBURGER (mobile) ─── */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      z-index: 200;
+      background: none;
+      border: none;
+      padding: 4px;
+      order: -1; /* 左端 */
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: var(--white);
+      transition: transform 0.25s, opacity 0.25s;
+    }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* モバイルドロワー */
+    .nav-drawer {
+      display: none;
+      position: fixed;
+      top: 57px; left: 0; right: 0;
+      background: var(--black);
+      padding: 24px 28px;
+      z-index: 99;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .nav-drawer.open { display: flex; }
+    .nav-drawer .drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .nav-drawer .drawer-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--white);
+      opacity: 0.55;
+      transition: opacity 0.2s;
+    }
+    .nav-drawer .drawer-links a:hover,
+    .nav-drawer .drawer-links a.active { opacity: 1; color: var(--yellow); }
+    .nav-drawer .drawer-social {
+      display: flex;
+      gap: 20px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .nav-drawer .drawer-social a { color: var(--white); opacity: 0.5; transition: opacity 0.2s; }
+    .nav-drawer .drawer-social a:hover { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .nav-hamburger { display: flex; order: 0; }
+      .nav-logo { order: 1; }
+      .nav-links { display: none; }
+      .nav-social { display: none; }
+      nav {
+        padding: 12px 16px;
+        justify-content: flex-start;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <a href="index.html" class="nav-logo"><svg height="15px" style="display:block;" viewBox="0 0 271.396 50.635" xmlns="http://www.w3.org/2000/svg"><g><g><path d="M19.232,40.594h-9.191v-10.001h9.191c.47,0,.85-.381.85-.85v-8.34c0-.47-.381-.85-.85-.85h-9.191v-10.081h9.191c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85H.85c-.47,0-.85.381-.85.85v48.505c0,.47.381.85.85.85h18.382c.47,0,.85-.381.85-.85v-8.34c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><path d="M29.273,10.47h-9.191v9.191c0,.47.381.85.85.85h8.34c.47,0,.85-.381.85-.85v-8.34c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><rect x="20.083" y="30.552" width="10.041" height="10.041" rx=".85" ry=".85" style="fill:#fff;"/></g><path d="M69.494.429h-28.423c-.47,0-.85.381-.85.85v48.506c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85v-19.232h10.041v19.232c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85ZM60.303,20.511h-10.041v-10.041h10.041v10.041Z" style="fill:#fff;"/><path d="M109.707.428h-28.423c-.47,0-.85.381-.85.85v9.191h0v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V10.47h10.041v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><path d="M150.058.429h-28.423c-.47,0-.85.381-.85.85v48.506c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85v-19.232h10.041v19.232c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85ZM140.867,20.511h-10.041v-10.041h10.041v10.041Z" style="fill:#fff;"/><path d="M189.843,0h-28.423c-.47,0-.85.381-.85.85v9.191h0v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V10.041h10.041v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V.85c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><path d="M230.194,0h-28.423c-.47,0-.85.381-.85.85v48.506c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85v-19.232h10.041v19.232c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V.851c0-.47-.381-.85-.85-.85ZM221.003,20.083h-10.041v-10.041h10.041v10.041Z" style="fill:#fff;"/><g><path d="M251.301,10.062V.884c0-.47-.381-.85-.85-.85h-8.327c-.47,0-.85.381-.85.85v18.355c0,.47.381.85.85.85h8.327c.47,0,.85-.381.85-.85v-9.178Z" style="fill:#fff;"/><rect x="251.301" y="20.09" width="10.028" height="10.028" rx="2.306" ry="2.306" style="fill:#fff;"/><path d="M271.396,10.062h-.04V.884c0-.47-.381-.85-.85-.85h-8.327c-.47,0-.85.381-.85.85v9.178h.04v9.178c0,.47.381.85.85.85h8.327c.47,0,.85-.381.85-.85v-9.178Z" style="fill:#fff;"/><g><path d="M251.301,40.145v9.178c0,.47-.381.85-.85.85h-8.327c-.47,0-.85-.381-.85-.85v-18.355c0-.47.381-.85.85-.85h8.327c.47,0,.85.381.85.85v9.178Z" style="fill:#fff;"/><rect x="251.301" y="20.089" width="10.028" height="10.028" rx=".85" ry=".85" style="fill:#fff;"/><path d="M271.396,40.145h-.04v9.178c0,.47-.381.85-.85.85h-8.327c-.47,0-.85-.381-.85-.85v-9.178h.04v-9.178c0-.47.381-.85.85-.85h8.327c.47,0,.85.381.85.85v9.178Z" style="fill:#fff;"/></g></g></g></svg></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="canvas.html" class="active">Canvas</a>
+    <a href="faq.html">FAQ</a>
+  </div>
+  <div class="nav-social">
+    <a href="https://twitter.com/tsumichara" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <a href="https://www.instagram.com/tsumichara" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a href="https://airtable.com/shrVmQ8Mkes20QVPN" target="_blank">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4V2M16 4V2"/><path d="M3 9h18"/><path d="M8 13h4M8 17h8"/></svg>
+    </a>
+  </div>
+</nav>
+
+<div class="nav-drawer" id="navDrawer">
+  <div class="drawer-links">
+    <a href="index.html">HOME</a>
+    <a href="canvas.html" class="active">CANVAS</a>
+    <a href="faq.html">FAQ</a>
+  </div>
+  <div class="drawer-social">
+    <a href="https://twitter.com/tsumichara" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <a href="https://www.instagram.com/tsumichara" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a href="https://airtable.com/shrVmQ8Mkes20QVPN" target="_blank">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4V2M16 4V2"/><path d="M3 9h18"/><path d="M8 13h4M8 17h8"/></svg>
+    </a>
+  </div>
+</div>
+
+<main>
+
+  <!-- ABOUT CANVAS -->
+  <section class="page-section about-canvas">
+    <h2 id="about">About Canvas</h2>
+    <p>題材となったのは2019年、アート・バーゼル・マイアミで、壁に貼られたバナナ「Comedian」。このただ「壁に貼られたバナナ」が12万ドルで落札されたことから着想を得ています。現在のNFTムーブメントと「Comedian」を重ねあわせることで、作品の背後にあるメッセージを鑑賞者に想像させ、またNFTを介してアートの当事者としても参加できるようデザインされました。このプロジェクトを通じて日本各地、世界中でコミュニティメンバーを増やすことを目的として、「旅するバナナ」と題して各地を巡ることもプロジェクトの一環。愛媛を皮切りに、青森、徳島、京都、沖縄、東京、大阪とバナナを旅させるプランが進行中です。</p>
+    <p>The subject was "Comedian," a banana on the wall at Art Basel Miami in 2019. Inspired by the fact that this mere "banana on the wall" sold for $120,000. By juxtaposing the "Comedian" with the current NFT movement, the project was designed to encourage viewers to imagine the message behind the artwork and to participate as participants in the art through the NFT. The project is designed to increase the number of community members in Japan and around the world through this project. Starting in Ehime, the banana will travel to Aomori, Tokushima, Kyoto, Okinawa, Osaka, and Tokyo.</p>
+
+    <dl class="artwork-table">
+      <dt>ARTIST</dt><dd>tsumichara</dd>
+      <dt>ARTWORK</dt><dd>BANANA X</dd>
+      <dt>SIZE</dt><dd>H606 × W606 mm × 4</dd>
+      <dt>MATERIAL</dt><dd>Acrylic on canvas</dd>
+      <dt>YEAR</dt><dd>2022</dd>
+      <dt>EDITION / TYPE</dt><dd>ORIGINAL</dd>
+      <dt>PRICE</dt><dd>8 ETH（ALL Canvas）<br>2 ETH（Each Canvas）</dd>
+    </dl>
+
+    <a href="https://airtable.com/appvCWumLZsEAOP4H/shrVmQ8Mkes20QVPN" target="_blank" class="btn" style="display:block;max-width:300px;margin:0 auto;text-align:center;">BUY CANVAS</a>
+  </section>
+
+  <!-- DETAIL -->
+  <section class="page-section">
+    <h2 id="detail">Detail</h2>
+    <div class="detail-grid">
+      <div class="detail-img">
+        <img src="images/CANVAS1.jpg" alt="Canvas detail 1">
+      </div>
+      <div class="detail-img">
+        <img src="images/CANVAS2.jpg" alt="Canvas detail 2">
+      </div>
+      <div class="detail-img">
+        <img src="images/CANVAS3.jpg" alt="Canvas detail 3">
+      </div>
+    </div>
+  </section>
+
+  <!-- NFT LOCATION -->
+  <section class="page-section">
+    <h2 id="nft-location">NFT Location</h2>
+    <p class="nft-location-text">
+      キャンバスは59区画からなり、59個のNFTが紐づいています。<br>
+      The canvas consists of 59 parcels, with 59 NFTs.
+    </p>
+
+    <!-- 2-column: left=grid, right=image(top)+meta(bottom) -->
+    <div class="nft-compact">
+
+      <!-- LEFT: banana-shape grid -->
+      <div class="nft-col-grid">
+        <div class="nft-col-grid-label">Select Pixel — 59 parcels</div>
+        <div id="nftStatus" style="font-family:'Space Mono',monospace;font-size:9px;color:var(--gray);line-height:1.8;">Loading...</div>
+        <div class="nft-grid-scaler">
+          <div class="nft-number-grid" id="nftGrid"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: image top + meta bottom -->
+      <div class="nft-col-right">
+
+        <!-- top: pixel image -->
+        <div class="nft-col-image" id="nftColImage">
+          <img id="nftMainImg" src="images/pixels/01.png" alt="Pixel #1">
+        </div>
+
+        <!-- bottom: metadata -->
+        <div class="nft-col-meta">
+          <div class="nft-col-meta-label">BANANA X</div>
+          <div class="nft-col-meta-id" id="nftTokenId">#1.</div>
+          <div id="nftAvailBadge" style="display:inline-block;padding:3px 10px;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:0.12em;background:rgba(255,255,255,0.08);color:var(--gray);margin-bottom:14px;">—</div>
+
+          <div class="nft-meta-section">
+            <div class="nft-meta-section-title">Details</div>
+            <div class="nft-meta-row">
+              <span class="nft-meta-key">Collection</span>
+              <span class="nft-meta-val">BANANA X</span>
+            </div>
+            <div class="nft-meta-row">
+              <span class="nft-meta-key">Token ID</span>
+              <span class="nft-meta-val" id="nftDetailId">1</span>
+            </div>
+            <div class="nft-meta-row">
+              <span class="nft-meta-key">Contract</span>
+              <span class="nft-meta-val">
+                <a href="https://etherscan.io/address/0xcf1b2ec7564088487a042edd3e4d06936caf8333" target="_blank">0xcf1b..8333</a>
+              </span>
+            </div>
+            <div class="nft-meta-row">
+              <span class="nft-meta-key">Blockchain</span>
+              <span class="nft-meta-val">Ethereum</span>
+            </div>
+            <div class="nft-meta-row">
+              <span class="nft-meta-key">Year</span>
+              <span class="nft-meta-val">2022</span>
+            </div>
+          </div>
+
+          <div class="nft-meta-section">
+            <div class="nft-meta-section-title">Attributes</div>
+            <div class="nft-meta-row">
+              <span class="nft-meta-key">Utility</span>
+              <span class="nft-meta-val">Canvas Ownership</span>
+            </div>
+            <div class="nft-meta-row">
+              <span class="nft-meta-key">Price</span>
+              <span class="nft-meta-val">0.01 ETH</span>
+            </div>
+          </div>
+
+          <a href="https://opensea.io/item/ethereum/0xcf1b2ec7564088487a042edd3e4d06936caf8333/1" target="_blank" class="nft-buy-btn">Buy on OpenSea</a>
+        </div>
+
+      </div><!-- /nft-col-right -->
+    </div>
+
+    <div style="margin-top:48px;">
+      <img src="images/LOCATION2.jpg" alt="Canvas Location" style="width:100%;max-height:600px;object-fit:cover;object-position:center 20%;display:block;">
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div>
+    <div class="footer-col-title">Founder</div>
+    <div class="founder">
+      <img src="images/tsumichara_pfp.jpeg" alt="tsumichara" class="founder-img" onerror="this.style.background='#333';this.removeAttribute('src')">
+      <div>
+        <div class="founder-name">tsumichara</div>
+        <p class="founder-bio">大学では数学を、大学院では経営学を専攻。コンサルティングファームに勤務した後、起業。2019年より経営の傍らアーティスト活動を開始。2021年、社長退任と同時に東京から愛媛に移住。アーティスト、デザイナーとして活動中。</p>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="footer-col-title">Official Links</div>
+    <ul class="links-list">
+      <li>
+        <div class="link-category">NFT</div>
+        <a href="https://opensea.io/collection/banana-challenge" target="_blank" class="link-url">https://opensea.io/collection/banana-challenge</a>
+      </li>
+      <li>
+        <div class="link-category">Discord Server</div>
+        <a href="https://airtable.com/shrVmQ8Mkes20QVPN" target="_blank" class="link-url">https://discord.gg/QM3pW8jF9w</a>
+      </li>
+      <li>
+        <div class="link-category">Etherscan</div>
+        <a href="https://etherscan.io/address/0xcf1b2ec7564088487a042edd3e4d06936caf8333" target="_blank" class="link-url">https://etherscan.io/address/0xcf1b2ec7564088487a042edd3e4d06936caf8333</a>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<div class="footer-bottom">
+  <div>
+    <div class="footer-logo"><svg height="13px" style="display:block;" viewBox="0 0 271.396 50.635" xmlns="http://www.w3.org/2000/svg"><g><g><path d="M19.232,40.594h-9.191v-10.001h9.191c.47,0,.85-.381.85-.85v-8.34c0-.47-.381-.85-.85-.85h-9.191v-10.081h9.191c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85H.85c-.47,0-.85.381-.85.85v48.505c0,.47.381.85.85.85h18.382c.47,0,.85-.381.85-.85v-8.34c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><path d="M29.273,10.47h-9.191v9.191c0,.47.381.85.85.85h8.34c.47,0,.85-.381.85-.85v-8.34c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><rect x="20.083" y="30.552" width="10.041" height="10.041" rx=".85" ry=".85" style="fill:#fff;"/></g><path d="M69.494.429h-28.423c-.47,0-.85.381-.85.85v48.506c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85v-19.232h10.041v19.232c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85ZM60.303,20.511h-10.041v-10.041h10.041v10.041Z" style="fill:#fff;"/><path d="M109.707.428h-28.423c-.47,0-.85.381-.85.85v9.191h0v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V10.47h10.041v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><path d="M150.058.429h-28.423c-.47,0-.85.381-.85.85v48.506c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85v-19.232h10.041v19.232c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V1.279c0-.47-.381-.85-.85-.85ZM140.867,20.511h-10.041v-10.041h10.041v10.041Z" style="fill:#fff;"/><path d="M189.843,0h-28.423c-.47,0-.85.381-.85.85v9.191h0v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V10.041h10.041v39.315c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V.85c0-.47-.381-.85-.85-.85Z" style="fill:#fff;"/><path d="M230.194,0h-28.423c-.47,0-.85.381-.85.85v48.506c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85v-19.232h10.041v19.232c0,.47.381.85.85.85h8.341c.47,0,.85-.381.85-.85V.851c0-.47-.381-.85-.85-.85ZM221.003,20.083h-10.041v-10.041h10.041v10.041Z" style="fill:#fff;"/><g><path d="M251.301,10.062V.884c0-.47-.381-.85-.85-.85h-8.327c-.47,0-.85.381-.85.85v18.355c0,.47.381.85.85.85h8.327c.47,0,.85-.381.85-.85v-9.178Z" style="fill:#fff;"/><rect x="251.301" y="20.09" width="10.028" height="10.028" rx="2.306" ry="2.306" style="fill:#fff;"/><path d="M271.396,10.062h-.04V.884c0-.47-.381-.85-.85-.85h-8.327c-.47,0-.85.381-.85.85v9.178h.04v9.178c0,.47.381.85.85.85h8.327c.47,0,.85-.381.85-.85v-9.178Z" style="fill:#fff;"/><g><path d="M251.301,40.145v9.178c0,.47-.381.85-.85.85h-8.327c-.47,0-.85-.381-.85-.85v-18.355c0-.47.381-.85.85-.85h8.327c.47,0,.85.381.85.85v9.178Z" style="fill:#fff;"/><rect x="251.301" y="20.089" width="10.028" height="10.028" rx=".85" ry=".85" style="fill:#fff;"/><path d="M271.396,40.145h-.04v9.178c0,.47-.381.85-.85.85h-8.327c-.47,0-.85-.381-.85-.85v-9.178h.04v-9.178c0-.47.381-.85.85-.85h8.327c.47,0,.85.381.85.85v9.178Z" style="fill:#fff;"/></g></g></g></svg></div>
+    <div class="footer-tagline">フィジカルとデジタルの新たなアート体験！</div>
+  </div>
+  <div class="nav-social">
+    <a href="https://twitter.com/tsumichara" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <a href="https://www.instagram.com/tsumichara" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a href="https://airtable.com/shrVmQ8Mkes20QVPN" target="_blank">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4V2M16 4V2"/><path d="M3 9h18"/><path d="M8 13h4M8 17h8"/></svg>
+    </a>
+  </div>
+</div>
+
+<script>
+const hasImage = new Set(Array.from({length: 59}, (_, i) => i + 1));
+const TOTAL    = 59;
+const CONTRACT = '0xcf1b2ec7564088487a042edd3e4d06936caf8333';
+const HOLDER   = '0x474c5d1e2ae6beedd415e9969dbc61532cad1d59'.toLowerCase();
+
+// CORS対応のパブリックEthereum JSON-RPCエンドポイント
+const RPC = 'https://ethereum.publicnode.com';
+
+const grid       = document.getElementById('nftGrid');
+const mainImg    = document.getElementById('nftMainImg');
+const colImage   = document.getElementById('nftColImage');
+const tokenIdEl  = document.getElementById('nftTokenId');
+const detailIdEl = document.getElementById('nftDetailId');
+const statusEl   = document.getElementById('nftStatus');
+
+let current      = 1;
+let availableSet = new Set();
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+// ownerOf(uint256) のABIエンコード
+function encodeOwnerOf(tokenId) {
+  const selector = '6352211e'; // keccak256("ownerOf(uint256)") 先頭4byte
+  const id = tokenId.toString(16).padStart(64, '0');
+  return '0x' + selector + id;
+}
+
+// JSON-RPC batch call で複数tokenのownerを一括取得
+async function fetchOwnersBatch(ids) {
+  const body = ids.map(id => ({
+    jsonrpc: '2.0', id,
+    method: 'eth_call',
+    params: [{ to: CONTRACT, data: encodeOwnerOf(id) }, 'latest']
+  }));
+  const res = await fetch(RPC, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  const results = Array.isArray(data) ? data : [data];
+  return results.map(r => {
+    if (!r.result || r.result === '0x') return null;
+    return '0x' + r.result.slice(-40).toLowerCase();
+  });
+}
+
+async function fetchAvailable() {
+  statusEl.textContent = 'Loading on-chain data...';
+  try {
+    const BATCH = 10;
+    for (let i = 1; i <= TOTAL; i += BATCH) {
+      const ids = Array.from({length: Math.min(BATCH, TOTAL - i + 1)}, (_, k) => i + k);
+      const owners = await fetchOwnersBatch(ids);
+      ids.forEach((id, idx) => {
+        if (owners[idx] === HOLDER) availableSet.add(id);
+      });
+      statusEl.textContent = `Loading... (${Math.min(i + BATCH - 1, TOTAL)}/${TOTAL})`;
+    }
+
+    document.querySelectorAll('.nft-num').forEach(el => {
+      const n = parseInt(el.dataset.n);
+      el.classList.toggle('available', availableSet.has(n));
+    });
+
+    const count = availableSet.size;
+    statusEl.innerHTML =
+      `<span style="color:var(--yellow);">●</span> AVAILABLE: ${count} &nbsp;|&nbsp; `
+    + `<span style="color:rgba(245,245,240,0.3);">●</span> others`;
+
+    updateBadge(current);
+  } catch(e) {
+    statusEl.textContent = 'Could not load on-chain data. ' + e.message;
+    console.error(e);
+  }
+}
+
+function updateBadge(n) {
+  const badge = document.getElementById('nftAvailBadge');
+  if (availableSet.size === 0) {
+    badge.textContent = 'Loading...';
+    badge.style.background = 'rgba(255,255,255,0.06)';
+    badge.style.color = 'var(--gray)';
+  } else if (availableSet.has(n)) {
+    badge.textContent = 'AVAILABLE';
+    badge.style.background = 'var(--yellow)';
+    badge.style.color = 'var(--black)';
+  } else {
+    badge.textContent = 'NOT AVAILABLE';
+    badge.style.background = 'rgba(255,255,255,0.06)';
+    badge.style.color = 'var(--gray)';
+  }
+}
+
+function selectPixel(n) {
+  document.querySelectorAll('.nft-num').forEach(el => el.classList.remove('active'));
+  document.querySelector(`.nft-num[data-n="${n}"]`).classList.add('active');
+  tokenIdEl.textContent  = `#${n}.`;
+  detailIdEl.textContent = n;
+  updateBadge(n);
+
+  // OpenSeaリンクをToken IDに合わせて更新
+  const buyBtn = document.querySelector('.nft-buy-btn');
+  if (buyBtn) buyBtn.href = `https://opensea.io/item/ethereum/${CONTRACT}/${n}`;
+
+  const noImg = colImage.querySelector('.no-image');
+  if (hasImage.has(n)) {
+    mainImg.src = `images/pixels/${pad(n)}.png`;
+    mainImg.style.display = 'block';
+    noImg?.remove();
+  } else {
+    mainImg.style.display = 'none';
+    if (!noImg) {
+      const ph = document.createElement('div');
+      ph.className = 'no-image';
+      ph.textContent = 'No image';
+      colImage.appendChild(ph);
+    }
+  }
+  current = n;
+}
+
+for (let i = 1; i <= TOTAL; i++) {
+  const el = document.createElement('div');
+  el.className = 'nft-num' + (i === 1 ? ' active' : '') + (hasImage.has(i) ? ' has-image' : '');
+  el.dataset.n = i;
+  el.textContent = i;
+  // 画像があればそれを、なければ banana_canvas_gray をトリム表示
+  if (hasImage.has(i)) {
+    el.style.backgroundImage = `url('images/pixels/${pad(i)}.png')`;
+  } else {
+    // 画像なしセルはグレースケールバナナ背景（全体から切り取るイメージ）
+    el.style.backgroundImage = `url('images/banana_canvas_gray.jpg')`;
+  }
+  el.addEventListener('click', () => selectPixel(i));
+  grid.appendChild(el);
+}
+
+selectPixel(1);
+fetchAvailable();
+
+// グリッドをコンテナ幅にスケール（transform + absolute配置、中央寄せ）
+function scaleGrid() {
+  const gridEl = document.getElementById('nftGrid');
+  const colGrid = document.querySelector('.nft-col-grid');
+  const scaler  = document.querySelector('.nft-grid-scaler');
+  if (!gridEl || !colGrid || !scaler) return;
+  const style = getComputedStyle(colGrid);
+  const padH = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+  const containerW = colGrid.clientWidth - padH;
+  if (containerW <= 0) return;
+  const gridW = 10 * 48 + 9 * 2; // 498px
+  const gridH = 11 * 48 + 10 * 2; // 548px
+  const scale = Math.min(1, containerW / gridW);
+  // スケール後の幅でオフセットして中央揃え
+  const scaledW = gridW * scale;
+  const offsetX = (containerW - scaledW) / 2;
+  gridEl.style.transform = `translateX(${offsetX}px) scale(${scale})`;
+  gridEl.style.transformOrigin = 'top left';
+  // scalerの高さをスケール後に合わせる
+  scaler.style.height = Math.ceil(gridH * scale) + 'px';
+}
+// ResizeObserver で確実に追従
+if (window.ResizeObserver) {
+  new ResizeObserver(scaleGrid).observe(document.querySelector('.nft-col-grid'));
+}
+scaleGrid();
+window.addEventListener('resize', scaleGrid);
+</script>
+<script>
+(function(){
+  const btn = document.getElementById('navHamburger');
+  const drawer = document.getElementById('navDrawer');
+  if (!btn || !drawer) return;
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('open');
+    drawer.classList.toggle('open');
+  });
+  // ドロワー外タップで閉じる
+  document.addEventListener('click', e => {
+    if (!btn.contains(e.target) && !drawer.contains(e.target)) {
+      btn.classList.remove('open');
+      drawer.classList.remove('open');
+    }
+  });
+})();
+</script>
+</body>
+</html>
